@@ -1,0 +1,11 @@
+{
+  "chunks_count": 1530,
+  "embedding_model": "BAAI/bge-m3",
+  "embedding_dim": 1024,
+  "device": "cuda",
+  "fp16": true,
+  "vector_backend": "faiss",
+  "bm25_build_seconds": 0.181,
+  "dense_build_seconds": 16.305,
+  "total_seconds": 16.543
+}

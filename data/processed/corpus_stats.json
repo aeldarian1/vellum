@@ -1,0 +1,50 @@
+{
+  "total_chunks": 1530,
+  "total_articles": 258,
+  "regulations": {
+    "ai_act": {
+      "regulation": "EU AI Act",
+      "articles": 113,
+      "chapters": 13,
+      "sections": 16,
+      "chunks": 697,
+      "char_min": 80,
+      "char_median": 374,
+      "char_p95": 1047,
+      "char_max": 2730
+    },
+    "gdpr": {
+      "regulation": "GDPR",
+      "articles": 99,
+      "chapters": 11,
+      "sections": 15,
+      "chunks": 511,
+      "char_min": 35,
+      "char_median": 333,
+      "char_p95": 947,
+      "char_max": 1696
+    },
+    "nis2": {
+      "regulation": "NIS2",
+      "articles": 46,
+      "chapters": 9,
+      "sections": 0,
+      "chunks": 322,
+      "char_min": 49,
+      "char_median": 300,
+      "char_p95": 1077,
+      "char_max": 1640
+    }
+  },
+  "global_char_distribution": {
+    "min": 35,
+    "median": 346,
+    "p95": 1026,
+    "max": 2730
+  },
+  "chunks_per_regulation": {
+    "EU AI Act": 697,
+    "GDPR": 511,
+    "NIS2": 322
+  }
+}

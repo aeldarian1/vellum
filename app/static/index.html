@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vellum — EU Regulatory Hybrid RAG &amp; Citation Verification Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%234338ca'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Georgia,serif' font-size='22'%3EV%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">V</div>
+        <div>
+          <div class="brand-title">Vellum</div>
+          <div class="brand-subtitle">Hybrid RAG &amp; Citation Verification Engine · EU AI Act · GDPR · NIS2</div>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Workspace views">
+        <button class="tab-btn active" data-tab="qa" role="tab" aria-selected="true">
+          Compliance Q&amp;A Studio
+        </button>
+        <button class="tab-btn" data-tab="eval" role="tab" aria-selected="false">
+          Evaluation &amp; Ablation Dashboard
+        </button>
+      </nav>
+
+      <div class="status-pill" id="runtimeBadge">
+        <span class="status-dot"></span>
+        <span id="runtimeText">Loading runtime...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: SPLIT-PANE Q&A + CLAUSE INSPECTOR -->
+    <section id="tab-qa" class="tab-panel active">
+      <div class="split-pane">
+        <!-- LEFT PANE: QUERY, GROUNDED ANSWER, NLI VERIFICATION & RETRIEVAL BREAKDOWN -->
+        <div class="pane pane-left">
+          <div class="card query-card">
+            <form id="queryForm" class="query-form">
+              <label for="queryInput" class="sr-only">Ask a regulatory compliance question</label>
+              <div class="input-row">
+                <input
+                  id="queryInput"
+                  type="text"
+                  placeholder="Ask in English or Croatian (e.g. 'Within how many hours must a GDPR data breach be reported?')"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                />
+                <button type="submit" id="askBtn" class="btn-primary">
+                  <span>Verify &amp; Answer</span>
+                </button>
+              </div>
+
+              <div class="controls-row">
+                <div class="control-group">
+                  <span class="control-label">Regulation</span>
+                  <div class="reg-pills" id="regPills">
+                    <button type="button" class="pill active" data-reg="all">All (258 arts)</button>
+                    <button type="button" class="pill" data-reg="ai_act">EU AI Act</button>
+                    <button type="button" class="pill" data-reg="gdpr">GDPR</button>
+                    <button type="button" class="pill" data-reg="nis2">NIS2</button>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <label for="modeSelect" class="control-label">Pipeline Mode</label>
+                  <select id="modeSelect" class="mode-select">
+                    <option value="hybrid_rerank" selected>Hybrid + Cross-Encoder Reranker (Vellum)</option>
+                    <option value="hybrid">Hybrid (BM25 + Dense RRF)</option>
+                    <option value="dense">Dense-only (BAAI/bge-m3)</option>
+                    <option value="bm25">BM25-only (Legal Tokenizer)</option>
+                  </select>
+                </div>
+              </div>
+            </form>
+
+            <div class="samples-bar">
+              <span class="samples-label">Try a compliance benchmark query:</span>
+              <div id="sampleChips" class="sample-chips"></div>
+            </div>
+          </div>
+
+          <div id="demoBanner" class="demo-banner hidden"></div>
+
+          <!-- ANSWER + FAITHFULNESS PANEL -->
+          <div id="answerSection" class="card answer-card hidden">
+            <div class="answer-header">
+              <div class="badges-row" id="verificationBadges"></div>
+              <div class="latency-chip" id="latencyChip"></div>
+            </div>
+
+            <div id="answerBody" class="answer-body"></div>
+            <div id="abstentionBox" class="abstention-box hidden"></div>
+
+            <!-- Sentence-level NLI Claim Verdicts -->
+            <div id="nliPanel" class="nli-panel hidden">
+              <div class="section-heading-sm">
+                <span>NLI Sentence-Level Faithfulness Audit (DeBERTa-v3)</span>
+                <span id="nliSummaryText" class="mono-muted"></span>
+              </div>
+              <div id="claimVerdictsList" class="claims-list"></div>
+            </div>
+          </div>
+
+          <!-- 3-STAGE RETRIEVAL SCORE BREAKDOWN -->
+          <div id="hitsSection" class="card hits-card hidden">
+            <div class="section-heading">
+              <div>
+                <h3>3-Stage Hybrid Retrieval Breakdown</h3>
+                <p class="muted-sub">Click any retrieved statutory clause to open &amp; highlight it in the Clause Inspector.</p>
+              </div>
+              <div id="stageTimingsMini" class="stage-timings-mini"></div>
+            </div>
+            <div id="hitsList" class="hits-list"></div>
+          </div>
+
+          <!-- EMPTY STATE -->
+          <div id="emptyState" class="card empty-state">
+            <div class="empty-icon">§</div>
+            <h2>Zero-Hallucination EU Regulatory Research</h2>
+            <p>
+              Select one of the benchmark queries above or ask your own question in <strong>English</strong> or <strong>Croatian</strong>.
+              Vellum executes 3-stage hybrid retrieval (<strong>BM25 + BGE-M3 + RRF + BGE Cross-Encoder Reranker</strong>), verifies every
+              sentence via <strong>DeBERTa-v3 NLI</strong>, and abstains strictly when evidence is absent.
+            </p>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE: CLAUSE INSPECTOR -->
+        <aside class="pane pane-right">
+          <div class="card inspector-card">
+            <div class="inspector-top">
+              <div>
+                <div class="inspector-kicker">Clause Inspector</div>
+                <h2 id="inspectorTitle" class="inspector-title">Select a citation or retrieved clause</h2>
+              </div>
+              <a id="eurlexLink" href="#" target="_blank" rel="noopener noreferrer" class="eurlex-btn hidden">
+                EUR-Lex ↗
+              </a>
+            </div>
+
+            <div id="inspectorMeta" class="inspector-meta hidden"></div>
+
+            <div id="inspectorBody" class="inspector-body">
+              <div class="inspector-placeholder">
+                <p>
+                  Click any inline citation pill (e.g. <span class="fake-cite">GDPR Art. 33 §1</span>) in an answer or any
+                  card in the retrieval breakdown to inspect the full official EUR-Lex article with the exact cited clause highlighted.
+                </p>
+                <div class="corpus-mini-grid">
+                  <div class="mini-stat">
+                    <div class="mini-val">113</div>
+                    <div class="mini-lbl">EU AI Act Articles</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="mini-val">99</div>
+                    <div class="mini-lbl">GDPR Articles</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="mini-val">46</div>
+                    <div class="mini-lbl">NIS2 Articles</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVALUATION & ABLATION DASHBOARD -->
+    <section id="tab-eval" class="tab-panel">
+      <div class="eval-container">
+        <div class="eval-header card">
+          <div>
+            <div class="inspector-kicker">Quantitative Verification · RTX 3060 FP16</div>
+            <h2>4-Way Ablation &amp; Hallucination Safety Dashboard</h2>
+            <p id="evalMetaLine" class="muted-sub">Loading benchmark metadata...</p>
+          </div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+        </div>
+
+        <div class="card table-card">
+          <div class="section-heading">
+            <div>
+              <h3>End-to-End 4-Way Pipeline Ablation</h3>
+              <p class="muted-sub">Evaluated over 66 answerable compliance queries + 18 deliberately unanswerable legal traps (n = 84).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="ablationTable">
+              <thead>
+                <tr>
+                  <th>Pipeline Variant</th>
+                  <th>Recall@5</th>
+                  <th>Recall@10</th>
+                  <th>MRR@10</th>
+                  <th>NDCG@10</th>
+                  <th>NLI Faithfulness</th>
+                  <th>Citation Prec.</th>
+                  <th>Abstention Acc.</th>
+                  <th>Unans. Reject</th>
+                  <th>p95 Latency</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="section-heading">
+            <div>
+              <h3>MRR@10 by Regulatory Slice &amp; Cross-Lingual (HR→EN)</h3>
+              <p class="muted-sub">Demonstrating semantic and reranker lift on Croatian compliance queries and multi-act questions.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="sliceTable">
+              <thead>
+                <tr>
+                  <th>Pipeline Variant</th>
+                  <th>EU AI Act (n=22)</th>
+                  <th>GDPR (n=22)</th>
+                  <th>NIS2 (n=16)</th>
+                  <th>Cross-Lingual HR→EN (n=4)</th>
+                  <th>Cross-Regulation (n=2)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="figures-grid" id="figuresGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX MODAL FOR PUBLICATION FIGURES -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <button id="lightboxClose" class="lightbox-close" aria-label="Close image">×</button>
+      <img id="lightboxImg" src="" alt="" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="./static/app.js"></script>
+</body>
+</html>
