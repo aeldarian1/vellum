@@ -10,6 +10,8 @@
 [![FastAPI](https://img.shields.io/badge/Studio-FastAPI%20%2B%20Clause%20Inspector-009688?logo=fastapi&logoColor=white)](#web-studio--static-github-pages-demo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-047857)](pyproject.toml)
 
+> **[Try the Live Interactive Demo → https://aeldarian1.github.io/vellum/](https://aeldarian1.github.io/vellum/)**
+
 **Vellum** is an end-to-end, zero-framework AI/ML regulatory compliance system built in pure modular Python (no LangChain, no LlamaIndex) covering three cornerstone European Union digital statutes:
 
 - **EU AI Act** — Regulation (EU) 2024/1689 (`32024R1689`, 113 articles)
